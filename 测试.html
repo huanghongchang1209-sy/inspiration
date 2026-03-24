@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🍃测测你的单身人格 | 小红书超准测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #fdf6f9;
+      color: #333;
+      padding: 20px;
+    }
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+    /* 封面页 */
+    .cover {
+      text-align: center;
+    }
+    .cover h1 {
+      font-size: 26px;
+      color: #ff5c8a;
+      margin: 20px 0 10px;
+    }
+    .cover p {
+      color: #666;
+      margin-bottom: 40px;
+      font-size: 15px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 36px;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #ff9aac, #ff5c8a);
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    /* 题目页 */
+    .progress {
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #ff5c8a;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .question {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      padding: 16px;
+      border: 1.5px solid #eee;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 15px;
+    }
+    .option:hover {
+      border-color: #ff5c8a;
+      background: #fff5f8;
+    }
+    /* 结果页 */
+    .result {
+      text-align: center;
+    }
+    .result-title {
+      font-size: 24px;
+      color: #ff5c8a;
+      margin: 10px 0 16px;
+    }
+    .result-desc {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 30px;
+      text-align: left;
+    }
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #ffe6ef;
+      color: #ff5c8a;
+      border-radius: 20px;
+      font-size: 13px;
+      margin: 0 4px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 封面 -->
+    <div class="page cover active" id="page-cover">
+      <h1>🍃测测你的单身人格</h1>
+      <p>小红书超准 · 99%的人都说准</p>
+      <button class="btn" onclick="startTest()">开始测试</button>
+    </div>
+
+    <!-- 题目 -->
+    <div class="page" id="page-question">
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options-box"></div>
+    </div>
+
+    <!-- 结果 -->
+    <div class="page result" id="page-result">
+      <h2 class="result-title" id="result-name"></h2>
+      <div id="result-tags"></div>
+      <div class="result-desc" id="result-desc"></div>
+      <button class="btn" onclick="restartTest()">重新测试</button>
+    </div>
+  </div>
+
+  <script>
+    // 题目数据（可自行修改）
+    const questions = [
+      {
+        q: "周末你更倾向于？",
+        opts: [
+          { text: "宅家追剧/看书，享受独处", type: "A" },
+          { text: "约朋友出门探店/逛街", type: "B" },
+          { text: "学习提升自己，搞钱搞事业", type: "C" },
+          { text: "随便躺平，怎么舒服怎么来", type: "D" }
+        ]
+      },
+      {
+        q: "你对恋爱的态度是？",
+        opts: [
+          { text: "宁缺毋滥，相信缘分", type: "A" },
+          { text: "渴望恋爱，但不想将就", type: "B" },
+          { text: "搞钱第一，恋爱随缘", type: "C" },
+          { text: "单身真香，暂时不想谈恋爱", type: "D" }
+        ]
+      },
+      {
+        q: "朋友约你聚会，你通常？",
+        opts: [
+          { text: "开心赴约，很喜欢热闹", type: "B" },
+          { text: "想去但有点社恐，纠结", type: "A" },
+          { text: "看时间，不影响正事就去", type: "C" },
+          { text: "能推就推，更喜欢自己待着", type: "D" }
+        ]
+      },
+      {
+        q: "你觉得单身最大的好处是？",
+        opts: [
+          { text: "自由，不用迁就任何人", type: "D" },
+          { text: "专注自我成长和搞钱", type: "C" },
+          { text: "内心平静，情绪稳定", type: "A" },
+          { text: "拥有很多朋友和社交", type: "B" }
+        ]
+      },
+      {
+        q: "如果可以，你想成为？",
+        opts: [
+          { text: "温柔治愈的独处达人", type: "A" },
+          { text: "人缘超好的社交达人", type: "B" },
+          { text: "搞钱能力MAX的事业批", type: "C" },
+          { text: "无忧无虑的快乐躺平家", type: "D" }
+        ]
+      }
+    ];
+
+    // 结果定义
+    const results = {
+      A: {
+        name: "🌙温柔独处派",
+        tags: ["内向温柔", "慢热", "精神富足", "宁缺毋滥"],
+        desc: "你内心细腻丰富，享受高质量独处。比起无效社交，你更愿意把时间留给自己。你不是不想爱，而是不愿将就，对感情有着纯粹的期待，遇到懂你的人会非常专一。"
+      },
+      B: {
+        name: "☀️阳光社交派",
+        tags: ["外向开朗", "人缘好", "热爱生活", "期待爱情"],
+        desc: "你性格开朗，朋友超多，走到哪都受欢迎。你热爱生活，喜欢探索新鲜事物，对爱情保持积极期待。你单身只是因为还没遇到那个能跟上你节奏的有趣灵魂。"
+      },
+      C: {
+        name: "💪搞钱事业派",
+        tags: ["独立清醒", "目标明确", "搞钱优先", "人间清醒"],
+        desc: "你清醒又独立，深知经济基础决定上层建筑。你把大部分精力放在提升自己和搞钱上，爱情对你来说是锦上添花，不是雪中送炭。你未来的生活只会越来越精彩。"
+      },
+      D: {
+        name: "🍃快乐躺平派",
+        tags: ["佛系随性", "自在洒脱", "知足常乐", "单身贵族"],
+        desc: "你主打一个快乐至上，怎么舒服怎么来。你完全享受单身状态，没有焦虑，没有内耗。在你眼里，自己开心最重要，这样的你反而最有魅力。"
+      }
+    };
+
+    let current = 0;
+    let score = { A:0, B:0, C:0, D:0 };
+
+    // 开始测试
+    function startTest() {
+      showPage("page-question");
+      renderQuestion();
+    }
+
+    // 渲染题目
+    function renderQuestion() {
+      const q = questions[current];
+      document.getElementById("question-text").innerText = `${current+1}. ${q.q}`;
+      const box = document.getElementById("options-box");
+      box.innerHTML = "";
+      q.opts.forEach(opt => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerText = opt.text;
+        div.onclick = () => select(opt.type);
+        box.appendChild(div);
+      });
+      // 进度条
+      const per = ((current+1)/questions.length)*100;
+      document.getElementById("progress-bar").style.width = per + "%";
+    }
+
+    // 选择答案
+    function select(type) {
+      score[type]++;
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // 计算结果
+    function showResult() {
+      let maxType = "A";
+      let maxNum = 0;
+      for (let t in score) {
+        if (score[t] > maxNum) {
+          maxNum = score[t];
+          maxType = t;
+        }
+      }
+      const res = results[maxType];
+      document.getElementById("result-name").innerText = res.name;
+      // 标签
+      const tagsBox = document.getElementById("result-tags");
+      tagsBox.innerHTML = res.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
+      document.getElementById("result-desc").innerText = res.desc;
+      showPage("page-result");
+    }
+
+    // 切换页面
+    function showPage(id) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // 重新测试
+    function restartTest() {
+      current = 0;
+      score = { A:0, B:0, C:0, D:0 };
+      showPage("page-cover");
+    }
+  </script>
+</body>
+</html>
